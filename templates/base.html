@@ -103,6 +103,7 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-full flex flex-col ambient-mesh text-slate-800 dark:text-zinc-100 antialiased selection:bg-indigo-600 selection:text-white">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold">Skip to main content</a>
 
     <!-- Sticky Institutional Header -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#0B0F19]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 shadow-xs dark:shadow-2xl transition-colors duration-200">
@@ -243,7 +244,7 @@
     </div>
 
     <!-- Main Content Container -->
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
         {% block content %}{% endblock %}
     </main>
 
