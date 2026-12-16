@@ -280,6 +280,17 @@
         }
     </script>
 
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey && e.key.toLowerCase() === 't') { e.preventDefault(); toggleTheme(); }
+        });
+        setTimeout(function() {
+            document.querySelectorAll('[role="alert"]').forEach(el => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            });
+        }, 6000);
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>
