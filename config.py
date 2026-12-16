@@ -1,0 +1,13 @@
+"""Centralized configuration and TQM Goal Q09 quality thresholds for QuizGuard."""
+
+APP_NAME = "QuizGuard-TQM"
+TQM_GOAL_ID = "Q09"
+DATABASE_PATH = "quiz.db"
+ERROR_LOG_PATH = "error.log"
+
+MIN_QUIZ_DURATION_MINUTES = 1
+MAX_QUIZ_DURATION_MINUTES = 180
+DEFAULT_AUTOSAVE_INTERVAL_SEC = 15
+MIN_MARKS_PER_QUESTION = 0.5
+MAX_MARKS_PER_QUESTION = 100.0
+ALLOWED_DIFFICULTIES = ("Easy", "Medium", "Hard")
