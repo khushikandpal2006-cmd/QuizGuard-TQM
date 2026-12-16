@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}Quality Assurance & Telemetry Command Matrix{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Executive Command Ribbon & Diagnostics Bar -->
+    <div class="theme-card rounded-2xl p-6 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-purple-50 dark:bg-violet-950/80 text-purple-700 dark:text-violet-300 border border-purple-200 dark:border-violet-700/60">
+                        <i class="fa-solid fa-microchip mr-1.5 text-indigo-600 dark:text-cyan-400"></i>QUALITY ASSURANCE EXECUTIVE COMMAND
+                    </span>
+                    <span class="text-xs text-slate-400">/</span>
+                    <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 flex items-center font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+                        ISO 9001 / TQM Q09 STANDARD
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">
+                    System Reliability & Defect Telemetry Matrix
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
+                    Real-time exception tracking, zero-crash fault isolation, and institutional examination ledger.
+                </p>
+            </div>
+
+            <!-- Executive Diagnostic Tools & Audit CSV -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- CSV Export Button -->
+                <a href="{{ url_for('export_submissions') }}"
+                    class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-mono font-bold transition-all shadow-2xs">
+                    <i class="fa-solid fa-file-csv text-emerald-600 dark:text-emerald-400 mr-2 text-sm"></i>
+                    EXPORT AUDIT CSV
+                </a>
+
+                <!-- Controlled Fault Interception Simulator (for TQM Evaluators) -->
+                <button type="button" onclick="openTrapModal()"
+                    class="inline-flex items-center px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-mono font-bold shadow-xs transition-all">
+                    <i class="fa-solid fa-bug mr-2 text-xs"></i>
+                    VERIFY FAULT INTERCEPTION
+                </button>
+            </div>
+        </div>
+
+        <!-- Production System Diagnostics Strip -->
+        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <span class="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                <i class="fa-solid fa-stethoscope text-indigo-500 dark:text-cyan-400"></i>
+                Production Consistency Diagnostics:
+            </span>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Schema Consistency Diagnostic -->
+                <form action="{{ url_for('diagnostic_schema') }}" method="POST" class="inline">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-colors">
+                        <i class="fa-solid fa-database mr-1 text-indigo-600 dark:text-cyan-400"></i>Verify Schema Integrity
+                    </button>
+                </form>
+
+                <!-- Validate Foreign Key Constraints -->
+                <form action="{{ url_for('diagnostic_foreign_keys') }}" method="POST" class="inline">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-colors">
+                        <i class="fa-solid fa-link mr-1 text-indigo-600 dark:text-cyan-400"></i>Validate Foreign Keys
+                    </button>
+                </form>
+
+                <!-- Purge Stale Sessions -->
+                <form action="{{ url_for('diagnostic_purge_sessions') }}" method="POST" class="inline">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-colors">
+                        <i class="fa-solid fa-broom mr-1 text-indigo-600 dark:text-cyan-400"></i>Purge Stale Sessions
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive Telemetry Indicators (5 Gauges) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        
+        <!-- Total Quizzes -->
+        <div class="theme-card p-5 rounded-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Quizzes</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-violet-950/70 border border-indigo-200 dark:border-violet-700/60 flex items-center justify-center text-indigo-600 dark:text-violet-400">
+                    <i class="fa-solid fa-layer-group text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="text-3xl font-black text-slate-900 dark:text-white font-mono">{{ total_quizzes }}</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">Curriculum assessments</div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1 mt-3 overflow-hidden">
+                <div class="bg-indigo-600 dark:bg-violet-500 h-1 rounded-full" style="width: 80%"></div>
+            </div>
+        </div>
+
+        <!-- Question Bank Size -->
+        <div class="theme-card p-5 rounded-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Question Bank</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-cyan-950/70 border border-blue-200 dark:border-cyan-700/60 flex items-center justify-center text-blue-600 dark:text-cyan-400">
+                    <i class="fa-solid fa-circle-question text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="text-3xl font-black text-slate-900 dark:text-white font-mono">{{ total_questions }}</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">Verified test items</div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1 mt-3 overflow-hidden">
+                <div class="bg-blue-600 dark:bg-cyan-400 h-1 rounded-full" style="width: 90%"></div>
+            </div>
+        </div>
+
+        <!-- Enrolled Students -->
+        <div class="theme-card p-5 rounded-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Enrolled Students</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-700/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <i class="fa-solid fa-user-graduate text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="text-3xl font-black text-slate-900 dark:text-white font-mono">{{ total_students }}</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">B.Tech candidate cohort</div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1 mt-3 overflow-hidden">
+                <div class="bg-emerald-600 dark:bg-emerald-400 h-1 rounded-full" style="width: 70%"></div>
+            </div>
+        </div>
+
+        <!-- Reliability Rate (Hero Gauge) -->
+        <div class="theme-card p-5 rounded-2xl flex flex-col justify-between border-emerald-300 dark:border-emerald-500/40">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Reliability Rate</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-600/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 animate-pulse">
+                    <i class="fa-solid fa-shield-heart text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono tracking-tight">{{ crash_free_pct }}%</div>
+                <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-300/80 mt-1 flex items-center">
+                    <i class="fa-solid fa-bolt mr-1"></i>Zero 500 Outages
+                </div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1 mt-3 overflow-hidden">
+                <div class="bg-emerald-500 h-1 rounded-full" style="width: {{ crash_free_pct }}%"></div>
+            </div>
+        </div>
+
+        <!-- Handled Faults -->
+        <div class="theme-card p-5 rounded-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Handled Faults</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-700/60 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                    <i class="fa-solid fa-bug text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="text-3xl font-black {% if active_faults > 0 %}text-amber-600 dark:text-amber-400{% else %}text-slate-900 dark:text-slate-300{% endif %} font-mono">
+                    {{ active_faults }}
+                </div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">Logged & contained</div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1 mt-3 overflow-hidden">
+                <div class="bg-amber-500 h-1 rounded-full" style="width: {% if active_faults > 0 %}100%{% else %}0%{% endif %}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Centralized Real-time Defect Tracker & Telemetry Ledger -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/60">
+            <div>
+                <div class="flex items-center space-x-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                    <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white tracking-wide">
+                        CENTRAL QUALITY DEFECT TELEMETRY & INCIDENT LEDGER [TQM Q09]
+                    </h2>
+                </div>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                    Stream linked to SQLite <code class="text-indigo-600 dark:text-violet-400 bg-white dark:bg-slate-900 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-800">system_bugs</code> and <code class="text-blue-600 dark:text-cyan-400 bg-white dark:bg-slate-900 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-800">error.log</code>.
+                </p>
+            </div>
+            <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-800">
+                Latest {{ bug_logs|length }} Incidents
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="py-3 px-4">Defect Code</th>
+                        <th class="py-3 px-4">Timestamp</th>
+                        <th class="py-3 px-4">Severity</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4">Incident Description</th>
+                        <th class="py-3 px-4">Fallback Action</th>
+                        <th class="py-3 px-4 text-center">Status / Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {% for bug in bug_logs %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-cyan-300 whitespace-nowrap">
+                            {{ bug.bug_code }}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]">
+                            {{ bug.timestamp }}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            {% if bug.severity == 'CRITICAL' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-700/60">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600 mr-1.5 animate-pulse"></span>CRITICAL
+                                </span>
+                            {% elif bug.severity == 'HIGH' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-700/60">
+                                    HIGH
+                                </span>
+                            {% elif bug.severity == 'MEDIUM' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-cyan-950/80 text-blue-800 dark:text-cyan-300 border border-blue-200 dark:border-cyan-700/60">
+                                    MEDIUM
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-400 border border-slate-200 dark:border-slate-800">
+                                    LOW
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 font-medium text-slate-900 dark:text-slate-200 whitespace-nowrap">
+                            {{ bug.error_category }}
+                        </td>
+                        <td class="py-3 px-4 max-w-xs truncate text-slate-600 dark:text-slate-300 font-sans text-xs" title="{{ bug.description }}">
+                            {{ bug.description }}
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center text-[10px] text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
+                                <i class="fa-solid fa-shield-virus text-indigo-600 dark:text-violet-400 mr-1.5"></i>
+                                {{ bug.fallback_action }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            {% if bug.resolved == 1 %}
+                                <span class="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                                    <i class="fa-solid fa-check-double mr-1"></i>RESOLVED
+                                </span>
+                            {% else %}
+                                <form action="{{ url_for('resolve_bug', bug_id=bug.id) }}" method="POST" class="inline">
+                                    <button type="submit" class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-300 dark:border-slate-700 transition-colors">
+                                        <i class="fa-solid fa-check mr-1"></i>Resolve
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400 dark:text-slate-500">
+                            <i class="fa-solid fa-shield-check text-3xl text-emerald-500 mb-2"></i>
+                            <p class="font-mono text-xs">NO UNRESOLVED SYSTEM FAULTS. OPERATIONAL RELIABILITY IS 100%.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Master Assessment & Candidate Submission Audit Ledger -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50 dark:bg-slate-950/60">
+            <div>
+                <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-indigo-600 dark:text-cyan-400"></i>
+                    MASTER CURRICULUM ASSESSMENT & AUDIT LEDGER
+                </h2>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                    Official candidate examination results with proctoring telemetry logs.
+                </p>
+            </div>
+
+            <!-- Filter Controls -->
+            <form method="GET" action="{{ url_for('admin_dashboard') }}" class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                <div class="relative">
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Filter candidate or quiz..."
+                        class="pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
+                    <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400 text-xs">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                </div>
+
+                <select name="status" class="py-1.5 px-3 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
+                    <option value="ALL" {% if filter_status == 'ALL' %}selected{% endif %}>All Outcomes</option>
+                    <option value="PASS" {% if filter_status == 'PASS' %}selected{% endif %}>PASS Only</option>
+                    <option value="FAIL" {% if filter_status == 'FAIL' %}selected{% endif %}>FAIL Only</option>
+                </select>
+
+                <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs">
+                    FILTER
+                </button>
+
+                {% if filter_status != 'ALL' or search_query %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs">
+                        CLEAR
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="py-3 px-4">Attempt #</th>
+                        <th class="py-3 px-4">Candidate Roll No</th>
+                        <th class="py-3 px-4">Course & Title</th>
+                        <th class="py-3 px-4">Score</th>
+                        <th class="py-3 px-4">Percentage</th>
+                        <th class="py-3 px-4">Outcome</th>
+                        <th class="py-3 px-4">Duration</th>
+                        <th class="py-3 px-4">Proctoring Flags</th>
+                        <th class="py-3 px-4">Timestamp</th>
+                        <th class="py-3 px-4 text-right">Audit</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {% for sub in submissions %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-indigo-600 dark:text-violet-400">
+                            #{{ sub.id }}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900 dark:text-white font-sans">{{ sub.full_name }}</div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400">{{ sub.username }} • {{ sub.cohort }}</div>
+                        </td>
+                        <td class="py-3 px-4 font-sans font-medium text-slate-800 dark:text-slate-200">
+                            <span class="font-mono text-[10px] font-bold text-indigo-600 dark:text-cyan-400 block">{{ sub.course_code }}</span>
+                            {{ sub.quiz_title }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                            {{ sub.score }} / {{ sub.total_questions }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">
+                            {{ sub.percentage }}%
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            {% if sub.status == 'PASS' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-600/60">
+                                    <i class="fa-solid fa-circle-check mr-1 text-[9px]"></i>PASS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-600/60">
+                                    <i class="fa-solid fa-circle-xmark mr-1 text-[9px]"></i>FAIL
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
+                            {{ sub.time_taken_seconds }}s
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if sub.tab_switch_count > 0 %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-600/60">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1 text-[9px]"></i>{{ sub.tab_switch_count }} flag(s)
+                                </span>
+                            {% else %}
+                                <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
+                                    <i class="fa-solid fa-check text-[10px] mr-0.5"></i>Clean
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]">
+                            {{ sub.submitted_at }}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <a href="{{ url_for('review_attempt', attempt_id=sub.id) }}"
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 dark:text-cyan-300 bg-indigo-50 dark:bg-cyan-950/60 hover:bg-indigo-100 dark:hover:bg-cyan-900 border border-indigo-200 dark:border-cyan-700/60 transition-colors">
+                                <i class="fa-solid fa-eye mr-1 text-[10px]"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="py-10 text-center text-slate-400 dark:text-slate-500">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300 dark:text-slate-600"></i>
+                            <p class="font-mono text-xs">NO CANDIDATE SUBMISSIONS MATCHING CURRENT FILTER.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: TQM Controlled Fault Interception Simulator (For Course Evaluators) -->
+<div id="trapModal" class="hidden fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="theme-card bg-white dark:bg-[#0F1420] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-rose-300 dark:border-rose-500/40 relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-600/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                    <i class="fa-solid fa-vial-virus"></i>
+                </div>
+                <h3 class="font-mono font-bold text-slate-900 dark:text-white text-sm">FAULT TOLERANCE INTERCEPTION VERIFICATION</h3>
+            </div>
+            <button type="button" onclick="closeTrapModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('simulate_error') }}" method="POST" class="mt-4 space-y-4">
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+                Trigger a controlled runtime condition to demonstrate live interception by the TQM Q09 Fault Tolerant Engine. The system will catch the exception, commit an immutable record to SQLite <code class="text-indigo-600 dark:text-violet-400 font-mono">system_bugs</code> and append to <code class="text-blue-600 dark:text-cyan-400 font-mono">error.log</code>, and reload with 0% downtime.
+            </p>
+
+            <div>
+                <label class="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Select Fault Scenario
+                </label>
+                <select name="trap_type" class="w-full text-xs font-mono rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500">
+                    <option value="ZERO_DIVISION">Zero Division Stress Test (Math calculation trap)</option>
+                    <option value="INTEGRITY_VIOLATION">Database Foreign Key Constraint Trap</option>
+                    <option value="BOUNDARY_OVERFLOW">Buffer Boundary Overflow Simulation</option>
+                    <option value="CONTROLLED_DEMO">Custom Controlled Reliability Test Trap</option>
+                </select>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-600/50 text-xs text-amber-800 dark:text-amber-200 font-mono flex items-start gap-2">
+                <i class="fa-solid fa-shield-virus text-amber-600 dark:text-amber-400 mt-0.5"></i>
+                <span>SAFE SANDBOX: Contained in userland. Zero process termination or data corruption.</span>
+            </div>
+
+            <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeTrapModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold">
+                    CANCEL
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-mono font-bold shadow-xs">
+                    <i class="fa-solid fa-bolt mr-1"></i>EXECUTE FAULT TRAP
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openTrapModal() {
+    document.getElementById('trapModal').classList.remove('hidden');
+}
+function closeTrapModal() {
+    document.getElementById('trapModal').classList.add('hidden');
+}
+</script>
+{% endblock %}

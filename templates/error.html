@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}System Notice ({{ error_code }}) - QuizGuard™ Enterprise{% endblock %}
+
+{% block content %}
+<div class="min-h-[65vh] flex items-center justify-center py-12 px-4">
+    <div class="max-w-md w-full theme-card p-8 rounded-3xl shadow-xs text-center space-y-5 relative overflow-hidden">
+        
+        <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl
+            {% if error_code == 404 %}bg-blue-100 dark:bg-cyan-950/80 text-blue-700 dark:text-cyan-400 border border-blue-200 dark:border-cyan-600/60
+            {% elif error_code == 403 %}bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-600/60
+            {% else %}bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-600/60{% endif %}">
+            <i class="fa-solid 
+                {% if error_code == 404 %}fa-compass
+                {% elif error_code == 403 %}fa-lock
+                {% else %}fa-shield-virus{% endif %}"></i>
+        </div>
+
+        <div>
+            <span class="text-xs font-mono font-bold uppercase tracking-widest text-slate-400">
+                HTTP Code: {{ error_code }}
+            </span>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight mt-1">
+                {% if error_code == 404 %}Resource Not Found
+                {% elif error_code == 403 %}Access Restricted: Clearance Denied
+                {% else %}Handled TQM System Trap{% endif %}
+            </h1>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed font-sans">
+                {{ message }}
+            </p>
+        </div>
+
+        {% if bug_id %}
+        <div class="p-3.5 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono">
+            <span class="text-slate-500 dark:text-slate-400 block text-[10px] font-bold uppercase">TQM Defect Reference Code</span>
+            <span class="text-indigo-600 dark:text-cyan-400 font-bold text-sm">{{ bug_id }}</span>
+            <span class="block text-[10px] text-slate-400 mt-0.5">Committed to SQLite system_bugs & error.log</span>
+        </div>
+        {% endif %}
+
+        <div class="pt-2">
+            <a href="{{ url_for('index') }}"
+                class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold shadow-xs transition-all">
+                <i class="fa-solid fa-arrow-left mr-2"></i>RETURN TO SAFE TERMINAL
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

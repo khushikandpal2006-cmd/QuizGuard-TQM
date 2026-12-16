@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Examination Terminal - QuizGuard™ Enterprise{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Candidate Overview Banner -->
+    <div class="theme-card rounded-2xl p-6 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">
+                        <i class="fa-solid fa-graduation-cap mr-1.5 text-emerald-600 dark:text-emerald-400"></i>CANDIDATE EXAMINATION TERMINAL
+                    </span>
+                    <span class="text-xs text-slate-400">/</span>
+                    <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        STUDENT ROLL NO: {{ current_user.username }}
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">
+                    Assigned Examinations & Assessment Portal
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
+                    {{ current_user.department }} • {{ current_user.cohort }}
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl font-mono text-xs">
+                    <span class="text-slate-400 block text-[10px] uppercase">Registered Candidate</span>
+                    <span class="font-bold text-slate-900 dark:text-white text-sm">{{ current_user.full_name }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Assessments Section -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-question text-indigo-600 dark:text-cyan-400"></i>
+                MY ALLOCATED ASSESSMENTS ({{ assigned_quizzes|length }})
+            </h2>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Proctored session clearance</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for quiz in assigned_quizzes %}
+            {% set attempts_done = quiz.attempt_count or 0 %}
+            {% set max_allowed = quiz.max_attempts or 1 %}
+            {% set limit_reached = (attempts_done >= max_allowed) %}
+
+            <div class="theme-card rounded-2xl flex flex-col justify-between overflow-hidden relative group">
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <!-- Course Code Tag -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 dark:bg-slate-900 text-indigo-700 dark:text-cyan-400 border border-indigo-200 dark:border-slate-800">
+                                {{ quiz.course_code }}
+                            </span>
+                            {% if quiz.target_student == 'ALL' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">
+                                    UNIVERSAL
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-50 dark:bg-violet-950/80 text-purple-700 dark:text-violet-300 border border-purple-200 dark:border-violet-700/60">
+                                    PERSONALIZED
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <span class="text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                            <i class="fa-regular fa-clock mr-1 text-indigo-600 dark:text-cyan-400"></i>{{ quiz.duration_minutes }}m
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-cyan-300 transition-colors">
+                            {{ quiz.title }}
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed font-sans">
+                            {{ quiz.description or 'No explicit directives specified.' }}
+                        </p>
+                    </div>
+
+                    <!-- Exam Metrics Grid -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-bold text-slate-900 dark:text-white">{{ quiz.question_count }}</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">Questions</div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-bold text-indigo-600 dark:text-cyan-400">{{ quiz.pass_percentage }}%</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">Pass Mark</div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ attempts_done }} / {{ max_allowed }}</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">Attempts</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exam Action Ribbon -->
+                <div class="bg-slate-50 dark:bg-slate-950/80 px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                        {% if limit_reached %}
+                            <i class="fa-solid fa-lock mr-1 text-amber-500"></i>Attempt limit reached
+                        {% elif attempts_done > 0 %}
+                            <i class="fa-solid fa-clock-rotate-left mr-1"></i>Attempt {{ attempts_done + 1 }} of {{ max_allowed }}
+                        {% else %}
+                            <i class="fa-solid fa-circle-play text-emerald-500 mr-1"></i>Ready to take
+                        {% endif %}
+                    </span>
+
+                    {% if limit_reached %}
+                        <span class="inline-flex items-center px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold text-slate-500 dark:text-slate-400 bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-not-allowed">
+                            <i class="fa-solid fa-check mr-1.5 text-xs text-emerald-500"></i>COMPLETED
+                        </span>
+                    {% else %}
+                        <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}"
+                            class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-mono font-bold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-emerald-600 dark:to-cyan-600 dark:hover:from-emerald-500 dark:hover:to-cyan-500 shadow-xs transition-all duration-200">
+                            <i class="fa-solid fa-play mr-1.5 text-[10px]"></i>
+                            {% if attempts_done > 0 %}RETAKE EXAM{% else %}START EXAM{% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full py-16 text-center theme-card rounded-2xl">
+                <i class="fa-solid fa-inbox text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+                <h3 class="text-sm font-mono font-bold text-slate-900 dark:text-white">NO ASSESSMENTS ASSIGNED</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-sans">
+                    You currently have no pending examinations allocated to your profile.
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Student Attempt History Table -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-600 dark:text-violet-400"></i>
+                    MY EXAMINATION SCORECARD ARCHIVE
+                </h2>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                    Click "Scorecard" to inspect verified answer explanations and evaluation breakdowns.
+                </p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="py-3 px-4">Attempt #</th>
+                        <th class="py-3 px-4">Course & Title</th>
+                        <th class="py-3 px-4">Score</th>
+                        <th class="py-3 px-4">Percentage</th>
+                        <th class="py-3 px-4">Outcome</th>
+                        <th class="py-3 px-4">Duration</th>
+                        <th class="py-3 px-4">Proctoring Flags</th>
+                        <th class="py-3 px-4">Date Completed</th>
+                        <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {% for a in past_attempts %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-indigo-600 dark:text-violet-400">
+                            #{{ a.id }}
+                        </td>
+                        <td class="py-3 px-4 font-sans font-semibold text-slate-900 dark:text-white">
+                            <span class="font-mono text-[10px] font-bold text-indigo-600 dark:text-cyan-400 block">{{ a.course_code }}</span>
+                            {{ a.quiz_title }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                            {{ a.score }} / {{ a.total_questions }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">
+                            {{ a.percentage }}%
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if a.status == 'PASS' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-600/60">
+                                    <i class="fa-solid fa-circle-check mr-1 text-[9px]"></i>PASS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-600/60">
+                                    <i class="fa-solid fa-circle-xmark mr-1 text-[9px]"></i>FAIL
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
+                            {{ a.time_taken_seconds }}s
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if a.tab_switch_count > 0 %}
+                                <span class="text-amber-600 dark:text-amber-400 font-bold text-[11px]">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>{{ a.tab_switch_count }} flag(s)
+                                </span>
+                            {% else %}
+                                <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Clean</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]">
+                            {{ a.submitted_at }}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <a href="{{ url_for('review_attempt', attempt_id=a.id) }}"
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 dark:text-cyan-300 bg-indigo-50 dark:bg-cyan-950/60 hover:bg-indigo-100 border border-indigo-200 dark:border-cyan-700/60 transition-colors">
+                                <i class="fa-solid fa-chart-column mr-1 text-[10px]"></i>Scorecard
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 font-mono text-xs">
+                            NO PREVIOUS EXAMINATION RECORDS FOUND.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

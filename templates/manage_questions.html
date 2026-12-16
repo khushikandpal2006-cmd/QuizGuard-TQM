@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Question Bank Management & Editor - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Breadcrumb & Assessment Context -->
+    <div class="theme-card rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <a href="{{ url_for('teacher_dashboard') }}" class="text-indigo-600 dark:text-cyan-400 font-bold flex items-center hover:underline">
+                    <i class="fa-solid fa-arrow-left mr-1.5 text-xs"></i>FACULTY CURRICULUM
+                </a>
+                <span class="text-slate-300 dark:text-slate-600">/</span>
+                <span class="text-slate-500 dark:text-slate-400">QUESTION POOL MATRIX</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                {{ quiz.course_code }} • {{ quiz.title }}
+            </h1>
+            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+                COHORT: <span class="text-purple-700 dark:text-violet-400 font-bold">@{{ quiz.target_student }}</span> | 
+                DURATION: <span class="text-blue-700 dark:text-cyan-400 font-bold">{{ quiz.duration_minutes }}m</span> | 
+                PASS MARK: <span class="text-emerald-700 dark:text-emerald-400 font-bold">{{ quiz.pass_percentage }}%</span> |
+                MAX ATTEMPTS: <span class="text-slate-900 dark:text-white font-bold">{{ quiz.max_attempts }}</span>
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-mono font-bold px-3 py-1.5 bg-slate-100 dark:bg-slate-900 rounded-xl text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                <i class="fa-solid fa-list-check mr-1.5 text-indigo-600 dark:text-cyan-400"></i>{{ questions|length }} ITEMS REGISTERED
+            </span>
+        </div>
+    </div>
+
+    <!-- Question Builder & Live Preview Split-View -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Form Column (Col 7): Strict Builder & Editor -->
+        <div class="lg:col-span-7 theme-card p-6 rounded-2xl shadow-xs h-fit">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-5">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-600/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid {% if edit_question %}fa-pen-to-square{% else %}fa-plus{% endif %} text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white">
+                            {% if edit_question %}EDIT QUESTION ITEM #{{ edit_question.id }}{% else %}ADD QUESTION ITEM{% endif %}
+                        </h2>
+                        <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Strict TQM Q09 server validation active</p>
+                    </div>
+                </div>
+                
+                {% if edit_question %}
+                    <a href="{{ url_for('manage_questions', quiz_id=quiz.id) }}" class="text-[10px] font-mono font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                        CANCEL EDIT
+                    </a>
+                {% else %}
+                    <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">LIVE SYNC ACTIVE</span>
+                {% endif %}
+            </div>
+
+            <!-- Form Action: Adds or Updates -->
+            <form action="{% if edit_question %}{{ url_for('edit_question', quiz_id=quiz.id, question_id=edit_question.id) }}{% else %}{{ url_for('add_question', quiz_id=quiz.id) }}{% endif %}" method="POST" class="space-y-4 font-mono text-xs">
+                
+                <!-- Question Prompt -->
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                        Question Prompt <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea id="input_prompt" name="question_text" rows="3" required placeholder="State the question clearly..."
+                        oninput="updateLivePreview()"
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">{% if edit_question %}{{ edit_question.question_text }}{% endif %}</textarea>
+                </div>
+
+                <!-- 4 Options -->
+                <div class="space-y-2.5">
+                    <span class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        4 Distinct Multiple Choice Options <span class="text-rose-500">*</span>
+                    </span>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-cyan-400 font-bold text-xs flex items-center justify-center shrink-0">A</span>
+                        <input id="input_opt_a" type="text" name="option_a" required placeholder="Option A text"
+                            value="{% if edit_question %}{{ edit_question.option_a }}{% endif %}"
+                            oninput="updateLivePreview()"
+                            class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-cyan-400 font-bold text-xs flex items-center justify-center shrink-0">B</span>
+                        <input id="input_opt_b" type="text" name="option_b" required placeholder="Option B text"
+                            value="{% if edit_question %}{{ edit_question.option_b }}{% endif %}"
+                            oninput="updateLivePreview()"
+                            class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-cyan-400 font-bold text-xs flex items-center justify-center shrink-0">C</span>
+                        <input id="input_opt_c" type="text" name="option_c" required placeholder="Option C text"
+                            value="{% if edit_question %}{{ edit_question.option_c }}{% endif %}"
+                            oninput="updateLivePreview()"
+                            class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-cyan-400 font-bold text-xs flex items-center justify-center shrink-0">D</span>
+                        <input id="input_opt_d" type="text" name="option_d" required placeholder="Option D text"
+                            value="{% if edit_question %}{{ edit_question.option_d }}{% endif %}"
+                            oninput="updateLivePreview()"
+                            class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">
+                    </div>
+                </div>
+
+                <!-- Correct Choice Selector -->
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                        Designated Correct Option <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="input_correct" name="correct_option" required onchange="updateLivePreview()"
+                        class="w-full text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-emerald-500 py-2 px-3 text-emerald-700 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500">
+                        <option value="A" {% if edit_question and edit_question.correct_option == 'A' %}selected{% endif %}>CHOICE A</option>
+                        <option value="B" {% if edit_question and edit_question.correct_option == 'B' %}selected{% endif %}>CHOICE B</option>
+                        <option value="C" {% if edit_question and edit_question.correct_option == 'C' %}selected{% endif %}>CHOICE C</option>
+                        <option value="D" {% if edit_question and edit_question.correct_option == 'D' %}selected{% endif %}>CHOICE D</option>
+                    </select>
+                </div>
+
+                <!-- Explanation -->
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                        Solution Explanation / TQM Quality Engineering Rationale
+                    </label>
+                    <textarea id="input_expl" name="explanation" rows="2" placeholder="Explanations displayed on post-exam scorecards..."
+                        oninput="updateLivePreview()"
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">{% if edit_question %}{{ edit_question.explanation }}{% endif %}</textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition-all duration-200 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-circle-check text-sm"></i>
+                        <span>{% if edit_question %}UPDATE & COMMIT QUESTION #{{ edit_question.id }}{% else %}VALIDATE & SAVE QUESTION{% endif %}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Live Candidate Preview Column (Col 5) -->
+        <div class="lg:col-span-5 space-y-4">
+            <div class="sticky top-20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400 flex items-center">
+                        <i class="fa-solid fa-display mr-1.5"></i>Live Candidate Preview
+                    </span>
+                    <span class="text-[10px] font-mono text-slate-400">Updates live as you type</span>
+                </div>
+
+                <div class="theme-card p-6 rounded-2xl shadow-xs space-y-4 relative overflow-hidden border-indigo-200 dark:border-cyan-500/30">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-violet-950/80 border border-indigo-200 dark:border-violet-700/60 text-indigo-700 dark:text-violet-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                PREV
+                            </span>
+                            <h3 id="prev_prompt" class="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                                Enter question prompt on the left to see live candidate view...
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- 4 Live Preview Options -->
+                    <div class="space-y-2 text-xs font-sans">
+                        <div id="prev_card_A" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all">
+                            <div><strong class="font-mono text-indigo-600 dark:text-cyan-400 mr-2">A:</strong><span id="prev_opt_a">Option A</span></div>
+                            <span id="prev_badge_A" class="hidden text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-600/60">CORRECT CHOICE</span>
+                        </div>
+
+                        <div id="prev_card_B" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all">
+                            <div><strong class="font-mono text-indigo-600 dark:text-cyan-400 mr-2">B:</strong><span id="prev_opt_b">Option B</span></div>
+                            <span id="prev_badge_B" class="hidden text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-600/60">CORRECT CHOICE</span>
+                        </div>
+
+                        <div id="prev_card_C" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all">
+                            <div><strong class="font-mono text-indigo-600 dark:text-cyan-400 mr-2">C:</strong><span id="prev_opt_c">Option C</span></div>
+                            <span id="prev_badge_C" class="hidden text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-600/60">CORRECT CHOICE</span>
+                        </div>
+
+                        <div id="prev_card_D" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all">
+                            <div><strong class="font-mono text-indigo-600 dark:text-cyan-400 mr-2">D:</strong><span id="prev_opt_d">Option D</span></div>
+                            <span id="prev_badge_D" class="hidden text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-600/60">CORRECT CHOICE</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Explanation Callout -->
+                    <div id="prev_expl_container" class="p-3 rounded-xl bg-indigo-50 dark:bg-violet-950/30 border border-indigo-100 dark:border-violet-800/40 text-xs text-indigo-900 dark:text-violet-200 flex items-start gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                        <span id="prev_expl" class="font-sans">Explanation preview will appear here...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Existing Question Bank Items with Edit & Delete actions -->
+    <div class="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between">
+            <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-database text-indigo-600 dark:text-cyan-400"></i>
+                REGISTERED QUESTION POOL ({{ questions|length }})
+            </h2>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Fisher-Yates randomized per candidate</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for q in questions %}
+            <div class="theme-card p-5 rounded-2xl shadow-2xs space-y-3 relative group {% if edit_question and edit_question.id == q.id %}ring-2 ring-indigo-500{% endif %}">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-cyan-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                            {{ loop.index }}
+                        </span>
+                        <h3 class="text-xs font-bold text-slate-900 dark:text-white leading-snug font-sans">
+                            {{ q.question_text }}
+                        </h3>
+                    </div>
+
+                    <!-- Edit & Delete Buttons -->
+                    <div class="flex items-center gap-1">
+                        <a href="{{ url_for('manage_questions', quiz_id=quiz.id, edit=q.id) }}" title="Edit Question"
+                           class="text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400 p-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </a>
+
+                        <form action="{{ url_for('delete_question', question_id=q.id) }}" method="POST"
+                            onsubmit="return confirm('Remove question from assessment?');" class="inline">
+                            <input type="hidden" name="quiz_id" value="{{ quiz.id }}">
+                            <button type="submit" class="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg transition-colors" title="Delete Question">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 4 Options Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
+                    <div class="p-2.5 rounded-xl border {% if q.correct_option == 'A' %}bg-emerald-50 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-600/70 text-emerald-900 dark:text-emerald-200 font-semibold{% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                        <strong class="font-mono mr-1">A:</strong> {{ q.option_a }}
+                        {% if q.correct_option == 'A' %}<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 float-right mt-0.5"></i>{% endif %}
+                    </div>
+
+                    <div class="p-2.5 rounded-xl border {% if q.correct_option == 'B' %}bg-emerald-50 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-600/70 text-emerald-900 dark:text-emerald-200 font-semibold{% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                        <strong class="font-mono mr-1">B:</strong> {{ q.option_b }}
+                        {% if q.correct_option == 'B' %}<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 float-right mt-0.5"></i>{% endif %}
+                    </div>
+
+                    <div class="p-2.5 rounded-xl border {% if q.correct_option == 'C' %}bg-emerald-50 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-600/70 text-emerald-900 dark:text-emerald-200 font-semibold{% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                        <strong class="font-mono mr-1">C:</strong> {{ q.option_c }}
+                        {% if q.correct_option == 'C' %}<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 float-right mt-0.5"></i>{% endif %}
+                    </div>
+
+                    <div class="p-2.5 rounded-xl border {% if q.correct_option == 'D' %}bg-emerald-50 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-600/70 text-emerald-900 dark:text-emerald-200 font-semibold{% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                        <strong class="font-mono mr-1">D:</strong> {{ q.option_d }}
+                        {% if q.correct_option == 'D' %}<i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 float-right mt-0.5"></i>{% endif %}
+                    </div>
+                </div>
+
+                {% if q.explanation %}
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-start gap-1.5 font-sans">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                    <span>{{ q.explanation }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="col-span-full py-12 text-center theme-card rounded-2xl">
+                <i class="fa-solid fa-feather-pointed text-3xl text-slate-300 dark:text-slate-600 mb-2"></i>
+                <h3 class="text-xs font-mono font-bold text-slate-700 dark:text-white">QUESTION POOL EMPTY</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-sans">
+                    Use the composer above to add verified multiple choice questions with 4 distinct options.
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Live Preview Script
+function updateLivePreview() {
+    const prompt = document.getElementById('input_prompt').value.trim();
+    const optA = document.getElementById('input_opt_a').value.trim();
+    const optB = document.getElementById('input_opt_b').value.trim();
+    const optC = document.getElementById('input_opt_c').value.trim();
+    const optD = document.getElementById('input_opt_d').value.trim();
+    const correct = document.getElementById('input_correct').value;
+    const expl = document.getElementById('input_expl').value.trim();
+
+    document.getElementById('prev_prompt').textContent = prompt || 'Enter question prompt on the left to see live rendering...';
+    document.getElementById('prev_opt_a').textContent = optA || 'Option A';
+    document.getElementById('prev_opt_b').textContent = optB || 'Option B';
+    document.getElementById('prev_opt_c').textContent = optC || 'Option C';
+    document.getElementById('prev_opt_d').textContent = optD || 'Option D';
+    document.getElementById('prev_expl').textContent = expl || 'Explanation preview will appear here...';
+
+    ['A', 'B', 'C', 'D'].forEach(letter => {
+        const card = document.getElementById(`prev_card_${letter}`);
+        const badge = document.getElementById(`prev_badge_${letter}`);
+        if (letter === correct) {
+            card.className = "p-3 rounded-xl border border-emerald-400 dark:border-emerald-500/70 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-semibold flex items-center justify-between transition-all";
+            badge.classList.remove('hidden');
+        } else {
+            card.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all";
+            badge.classList.add('hidden');
+        }
+    });
+}
+updateLivePreview();
+</script>
+{% endblock %}

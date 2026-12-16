@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Performance Analytics - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Breadcrumb & Assessment Info -->
+    <div class="theme-card rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <a href="{{ url_for('teacher_dashboard') }}" class="text-indigo-600 dark:text-cyan-400 font-bold flex items-center hover:underline">
+                    <i class="fa-solid fa-arrow-left mr-1.5 text-xs"></i>FACULTY CURRICULUM
+                </a>
+                <span class="text-slate-300 dark:text-slate-600">/</span>
+                <span class="text-slate-500 dark:text-slate-400">PERFORMANCE MATRIX</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                {{ quiz.course_code }} • {{ quiz.title }}
+            </h1>
+            <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+                TARGET: <strong class="text-purple-700 dark:text-violet-400">@{{ quiz.target_student }}</strong> | 
+                PASS STANDARD: <strong class="text-emerald-700 dark:text-emerald-400">{{ quiz.pass_percentage }}%</strong> |
+                MAX ATTEMPTS: <strong class="text-slate-900 dark:text-white">{{ quiz.max_attempts }}</strong>
+            </p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('manage_questions', quiz_id=quiz.id) }}"
+                class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-50 dark:bg-violet-950/80 hover:bg-indigo-100 dark:hover:bg-violet-900 border border-indigo-200 dark:border-violet-700/60 text-indigo-700 dark:text-violet-300 text-xs font-mono font-bold transition-all shadow-xs">
+                <i class="fa-solid fa-list-check mr-2 text-indigo-600 dark:text-cyan-400"></i>MANAGE QUESTIONS
+            </a>
+        </div>
+    </div>
+
+    <!-- Analytics Cockpit Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="theme-card p-5 rounded-2xl font-mono">
+            <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Total Attempts</span>
+            <div class="text-3xl font-black text-slate-900 dark:text-white mt-1">{{ total_attempts }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Recorded submissions</div>
+        </div>
+
+        <div class="theme-card p-5 rounded-2xl font-mono border-emerald-300 dark:border-emerald-500/30">
+            <span class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Pass Rate</span>
+            <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{{ pass_rate }}%</div>
+            <div class="text-[10px] text-emerald-700 dark:text-emerald-300/80 mt-1">{{ passed_count }} of {{ total_attempts }} passed</div>
+        </div>
+
+        <div class="theme-card p-5 rounded-2xl font-mono">
+            <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Mean Percentage</span>
+            <div class="text-3xl font-black text-indigo-600 dark:text-cyan-400 mt-1">{{ avg_pct }}%</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Cohort benchmark</div>
+        </div>
+
+        <div class="theme-card p-5 rounded-2xl font-mono">
+            <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Average Score</span>
+            <div class="text-3xl font-black text-slate-900 dark:text-violet-400 mt-1">{{ avg_score }}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Mean points achieved</div>
+        </div>
+    </div>
+
+    <!-- Candidate Submissions Table -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
+            <h3 class="text-xs font-mono font-bold text-slate-900 dark:text-white tracking-wider">CANDIDATE SUBMISSION LEDGER & ATTEMPT CONTROLS</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="py-3 px-4">Candidate Roll No</th>
+                        <th class="py-3 px-4">Score</th>
+                        <th class="py-3 px-4">Percentage</th>
+                        <th class="py-3 px-4">Outcome</th>
+                        <th class="py-3 px-4">Duration</th>
+                        <th class="py-3 px-4">Focus Flags</th>
+                        <th class="py-3 px-4">Timestamp</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {% for a in attempts %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4">
+                            <span class="font-bold text-slate-900 dark:text-white font-sans">{{ a.full_name }}</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 block">{{ a.username }} • {{ a.cohort }}</span>
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                            {{ a.score }} / {{ a.total_questions }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">
+                            {{ a.percentage }}%
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if a.status == 'PASS' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-600/60">PASS</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-600/60">FAIL</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
+                            {{ a.time_taken_seconds }}s
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if a.tab_switch_count > 0 %}
+                                <span class="text-amber-600 dark:text-amber-400 font-bold text-[11px]">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>{{ a.tab_switch_count }}
+                                </span>
+                            {% else %}
+                                <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">0 Clean</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]">
+                            {{ a.submitted_at }}
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <a href="{{ url_for('review_attempt', attempt_id=a.id) }}"
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 dark:text-cyan-300 bg-indigo-50 dark:bg-cyan-950/60 hover:bg-indigo-100 border border-indigo-200 dark:border-cyan-700/60">
+                                REVIEW
+                            </a>
+                            <!-- Reset candidate attempt to authorize re-attempt -->
+                            <form action="{{ url_for('reset_attempt', attempt_id=a.id) }}" method="POST" class="inline"
+                                  onsubmit="return confirm('Authorize re-attempt by clearing this candidate attempt record?');">
+                                <button type="submit" title="Reset Attempt (Allow Retake)"
+                                    class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 border border-amber-200 dark:border-amber-700/60">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="py-8 text-center text-slate-400 dark:text-slate-500 font-mono text-xs">
+                            NO CANDIDATE ATTEMPTS RECORDED FOR THIS ASSESSMENT YET.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

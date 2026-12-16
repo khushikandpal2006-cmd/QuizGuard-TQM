@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Official Assessment Scorecard - {{ attempt.quiz_title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Top Analytical Scorecard Hero -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden relative">
+        <div class="p-6 sm:p-8 {% if attempt.status == 'PASS' %}bg-emerald-50/50 dark:bg-emerald-950/20 border-b border-emerald-200 dark:border-emerald-500/30{% else %}bg-rose-50/50 dark:bg-rose-950/20 border-b border-rose-200 dark:border-rose-500/30{% endif %}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                
+                <div>
+                    <div class="flex items-center gap-2 font-mono">
+                        <span class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">OFFICIAL EXAMINATION SCORECARD</span>
+                        <span class="text-slate-300 dark:text-slate-600">•</span>
+                        <span class="text-xs text-indigo-600 dark:text-violet-400 font-bold">ATTEMPT #{{ attempt.id }}</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">
+                        {{ attempt.course_code }} • {{ attempt.quiz_title }}
+                    </h1>
+                    <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
+                        CANDIDATE: <strong class="text-slate-900 dark:text-white">{{ attempt.full_name }}</strong> (Roll No: {{ attempt.username }}) — {{ attempt.cohort }}
+                    </p>
+                </div>
+
+                <!-- Circular Ring & Dynamic PASS / FAIL Pill -->
+                <div class="flex items-center gap-4">
+                    <!-- Circular Score Visualizer -->
+                    <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                        <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
+                            <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="5" fill="transparent" class="text-slate-200 dark:text-slate-800"/>
+                            <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="5" fill="transparent"
+                                stroke-linecap="round"
+                                class="{% if attempt.status == 'PASS' %}text-emerald-500{% else %}text-rose-500{% endif %}"
+                                style="stroke-dasharray: 163.363; stroke-dashoffset: {{ 163.363 * (1 - (attempt.percentage / 100)) }};"/>
+                        </svg>
+                        <span class="absolute font-mono font-black text-xs text-slate-900 dark:text-white">{{ attempt.percentage }}%</span>
+                    </div>
+
+                    <div class="text-left sm:text-right">
+                        {% if attempt.status == 'PASS' %}
+                            <div class="inline-flex items-center px-5 py-2 rounded-2xl text-sm font-mono font-black bg-emerald-100 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-600/60 shadow-xs">
+                                <i class="fa-solid fa-circle-check mr-2 text-base"></i>PASSED
+                            </div>
+                        {% else %}
+                            <div class="inline-flex items-center px-5 py-2 rounded-2xl text-sm font-mono font-black bg-rose-100 dark:bg-rose-950/90 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-600/60 shadow-xs">
+                                <i class="fa-solid fa-circle-xmark mr-2 text-base"></i>FAILED
+                            </div>
+                        {% endif %}
+                        <span class="block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1">Passing Threshold: {{ attempt.pass_percentage }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scorecard Performance Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 text-center font-mono">
+                <div class="bg-white dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Score</span>
+                    <div class="text-2xl font-black text-slate-900 dark:text-white mt-0.5">
+                        {{ attempt.score }} <span class="text-xs text-slate-400 font-normal">/ {{ attempt.total_questions }}</span>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Accuracy</span>
+                    <div class="text-2xl font-black {% if attempt.status == 'PASS' %}text-emerald-600 dark:text-emerald-400{% else %}text-rose-600 dark:text-rose-400{% endif %} mt-0.5">
+                        {{ attempt.percentage }}%
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Duration</span>
+                    <div class="text-2xl font-black text-indigo-600 dark:text-cyan-400 mt-0.5">
+                        {{ attempt.time_taken_seconds }}s
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Proctoring Flags</span>
+                    <div class="text-2xl font-black {% if attempt.tab_switch_count > 0 %}text-amber-600 dark:text-amber-400{% else %}text-emerald-600 dark:text-emerald-400{% endif %} mt-0.5">
+                        {{ attempt.tab_switch_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-950/90 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+            <div>
+                <i class="fa-regular fa-calendar-check mr-1.5 text-indigo-600 dark:text-violet-400"></i>
+                SUBMISSION STAMP: <span class="text-slate-800 dark:text-slate-300 font-semibold">{{ attempt.submitted_at }}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 font-bold transition-colors">
+                    <i class="fa-solid fa-print mr-1.5 text-indigo-600 dark:text-cyan-400"></i>PRINT SCORECARD
+                </button>
+                <a href="{{ url_for('index') }}" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all shadow-xs">
+                    <i class="fa-solid fa-house mr-1.5 text-xs"></i>DASHBOARD
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Question-by-Question Solution Breakdown -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-circle-check text-indigo-600 dark:text-cyan-400"></i>
+                QUESTION-BY-QUESTION EVALUATION & TQM RATIONALE
+            </h2>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Comparison with verified answer bank</span>
+        </div>
+
+        {% for q_id, q_data in answers_map.items() %}
+        <div class="theme-card p-6 rounded-2xl shadow-xs space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <span class="w-8 h-8 rounded-xl font-mono font-black text-xs flex items-center justify-center shrink-0 mt-0.5
+                        {% if q_data.is_correct %}bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-600/60 text-emerald-800 dark:text-emerald-300
+                        {% else %}bg-rose-100 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-600/60 text-rose-800 dark:text-rose-300{% endif %}">
+                        {{ loop.index }}
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug font-sans">
+                            {{ q_data.question_text }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div>
+                    {% if q_data.is_correct %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-600/60">
+                            <i class="fa-solid fa-check mr-1 text-[9px]"></i>CORRECT (+1)
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-600/60">
+                            <i class="fa-solid fa-xmark mr-1 text-[9px]"></i>INCORRECT (+0)
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 4 Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans pt-1">
+                
+                <!-- Option A -->
+                <div class="p-3 rounded-xl border transition-all
+                    {% if q_data.correct_option == 'A' %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold
+                    {% elif q_data.chosen_option == 'A' and not q_data.is_correct %}bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-500 text-rose-900 dark:text-rose-200 font-semibold
+                    {% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <strong class="font-mono mr-1">A:</strong> {{ q_data.option_a }}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            {% if q_data.chosen_option == 'A' %}
+                                <span class="text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300">YOUR ANSWER</span>
+                            {% endif %}
+                            {% if q_data.correct_option == 'A' %}
+                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm"></i>
+                            {% elif q_data.chosen_option == 'A' %}
+                                <i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-sm"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option B -->
+                <div class="p-3 rounded-xl border transition-all
+                    {% if q_data.correct_option == 'B' %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold
+                    {% elif q_data.chosen_option == 'B' and not q_data.is_correct %}bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-500 text-rose-900 dark:text-rose-200 font-semibold
+                    {% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <strong class="font-mono mr-1">B:</strong> {{ q_data.option_b }}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            {% if q_data.chosen_option == 'B' %}
+                                <span class="text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300">YOUR ANSWER</span>
+                            {% endif %}
+                            {% if q_data.correct_option == 'B' %}
+                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm"></i>
+                            {% elif q_data.chosen_option == 'B' %}
+                                <i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-sm"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option C -->
+                <div class="p-3 rounded-xl border transition-all
+                    {% if q_data.correct_option == 'C' %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold
+                    {% elif q_data.chosen_option == 'C' and not q_data.is_correct %}bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-500 text-rose-900 dark:text-rose-200 font-semibold
+                    {% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <strong class="font-mono mr-1">C:</strong> {{ q_data.option_c }}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            {% if q_data.chosen_option == 'C' %}
+                                <span class="text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300">YOUR ANSWER</span>
+                            {% endif %}
+                            {% if q_data.correct_option == 'C' %}
+                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm"></i>
+                            {% elif q_data.chosen_option == 'C' %}
+                                <i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-sm"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Option D -->
+                <div class="p-3 rounded-xl border transition-all
+                    {% if q_data.correct_option == 'D' %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold
+                    {% elif q_data.chosen_option == 'D' and not q_data.is_correct %}bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-500 text-rose-900 dark:text-rose-200 font-semibold
+                    {% else %}bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <strong class="font-mono mr-1">D:</strong> {{ q_data.option_d }}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            {% if q_data.chosen_option == 'D' %}
+                                <span class="text-[9px] uppercase font-mono font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300">YOUR ANSWER</span>
+                            {% endif %}
+                            {% if q_data.correct_option == 'D' %}
+                                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm"></i>
+                            {% elif q_data.chosen_option == 'D' %}
+                                <i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-sm"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TQM Quality Engineering Rationale -->
+            {% if q_data.explanation %}
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2.5 font-sans">
+                <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                <div>
+                    <strong class="font-mono text-indigo-600 dark:text-cyan-400">TQM Quality Engineering Solution:</strong>
+                    <span class="text-slate-600 dark:text-slate-300 ml-1 leading-relaxed">{{ q_data.explanation }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Assessment System{% endblock %} - QuizGuard™ Enterprise</title>
+    
+    <!-- Theme Flash Prevention Script (Executed synchronously before rendering) -->
+    <script>
+        (function() {
+            try {
+                const storedTheme = localStorage.getItem('quizguard_theme');
+                if (storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        obsidian: {
+                            DEFAULT: '#070A12',
+                            900: '#0F1420',
+                            800: '#171D2B',
+                            700: '#1E2638',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    boxShadow: {
+                        'neon-violet': '0 0 20px -3px rgba(139, 92, 246, 0.45)',
+                        'neon-cyan': '0 0 20px -3px rgba(6, 182, 212, 0.45)',
+                        'neon-emerald': '0 0 20px -3px rgba(16, 185, 129, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Ambient light/dark background meshes */
+        .ambient-mesh {
+            background-color: #F8FAFC;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .dark .ambient-mesh {
+            background-color: #070A12;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.10) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Responsive glassmorphic card classes */
+        .theme-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dark .theme-card {
+            background: rgba(15, 20, 32, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full flex flex-col ambient-mesh text-slate-800 dark:text-zinc-100 antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Sticky Institutional Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#0B0F19]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 shadow-xs dark:shadow-2xl transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Institutional Brand & Logo -->
+                <div class="flex items-center space-x-3">
+                    <a href="{{ url_for('index') }}" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-700 via-indigo-600 to-cyan-500 p-[1.5px] shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
+                            <div class="w-full h-full bg-white dark:bg-[#070A12] rounded-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-shield-halved text-indigo-600 dark:text-cyan-400 text-lg"></i>
+                            </div>
+                        </div>
+                        <div class="leading-tight">
+                            <div class="font-extrabold text-slate-900 dark:text-white tracking-tight text-base flex items-center gap-2">
+                                <span>QuizGuard<span class="text-indigo-600 dark:text-cyan-400">™</span></span>
+                                <span class="text-[10px] uppercase tracking-widest font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-violet-950/80 text-indigo-700 dark:text-violet-300 border border-indigo-200 dark:border-violet-700/60">
+                                    Q09 TQM
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono tracking-tight hidden sm:block">
+                                DEPT OF COMPUTER SCIENCE & ENGINEERING
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Central Navigation / Subsystems -->
+                <div class="hidden md:flex items-center space-x-2">
+                    <!-- Live Status Badge -->
+                    <div class="flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300 shadow-inner">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <span>FAULT SHIELD: <strong class="text-emerald-600 dark:text-emerald-400 font-semibold">ACTIVE</strong></span>
+                    </div>
+
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all {% if request.endpoint == 'admin_dashboard' %}bg-indigo-600 text-white shadow-sm dark:shadow-neon-violet{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60{% endif %}">
+                            <i class="fa-solid fa-chart-line mr-1.5 text-xs"></i>Quality Telemetry
+                        </a>
+                        <a href="{{ url_for('teacher_dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all {% if request.endpoint == 'teacher_dashboard' %}bg-indigo-600 text-white shadow-sm dark:shadow-neon-violet{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60{% endif %}">
+                            <i class="fa-solid fa-chalkboard-user mr-1.5 text-xs"></i>Curriculum
+                        </a>
+                        <a href="{{ url_for('student_dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all {% if request.endpoint == 'student_dashboard' %}bg-indigo-600 text-white shadow-sm dark:shadow-neon-violet{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60{% endif %}">
+                            <i class="fa-solid fa-graduation-cap mr-1.5 text-xs"></i>Candidates
+                        </a>
+                    {% elif current_user.role == 'teacher' %}
+                        <a href="{{ url_for('teacher_dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all {% if request.endpoint == 'teacher_dashboard' %}bg-indigo-600 text-white shadow-sm dark:shadow-neon-violet{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60{% endif %}">
+                            <i class="fa-solid fa-layer-group mr-1.5 text-xs"></i>Curriculum Assessments
+                        </a>
+                    {% elif current_user.role == 'student' %}
+                        <a href="{{ url_for('student_dashboard') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all {% if request.endpoint == 'student_dashboard' %}bg-indigo-600 text-white shadow-sm dark:shadow-neon-violet{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60{% endif %}">
+                            <i class="fa-solid fa-clipboard-check mr-1.5 text-xs"></i>My Examination Terminal
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Right Controls: Theme Toggle & User Clearance -->
+                <div class="flex items-center space-x-3">
+                    
+                    <!-- Persistent Light / Dark Mode Toggle Button -->
+                    <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
+                        title="Toggle Light / Dark Mode" aria-label="Toggle Color Theme"
+                        class="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-cyan-400 hover:border-indigo-300 dark:hover:border-cyan-500/50 transition-all duration-200 shadow-2xs">
+                        <i id="themeIconSun" class="fa-solid fa-sun text-amber-500 text-sm hidden dark:inline"></i>
+                        <i id="themeIconMoon" class="fa-solid fa-moon text-slate-600 text-sm inline dark:hidden"></i>
+                    </button>
+
+                    {% if current_user.id %}
+                        <!-- Institutional Clearance Badge -->
+                        <div class="flex items-center space-x-2.5 bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-2xs">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold
+                                {% if current_user.role == 'admin' %}bg-purple-100 dark:bg-violet-950/80 text-purple-700 dark:text-violet-300
+                                {% elif current_user.role == 'teacher' %}bg-blue-100 dark:bg-cyan-950/80 text-blue-700 dark:text-cyan-300
+                                {% else %}bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300{% endif %}">
+                                <i class="fa-solid 
+                                    {% if current_user.role == 'admin' %}fa-user-shield
+                                    {% elif current_user.role == 'teacher' %}fa-chalkboard-user
+                                    {% else %}fa-user-graduate{% endif %} text-[11px]"></i>
+                            </div>
+                            <div class="text-left hidden sm:block">
+                                <div class="text-xs font-bold text-slate-900 dark:text-white leading-none">{{ current_user.full_name }}</div>
+                                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                                    {{ current_user.role|upper }} • {{ current_user.username }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Secure Logout -->
+                        <a href="{{ url_for('logout') }}" title="Secure Sign Out" 
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all duration-150">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="inline-flex items-center px-4 py-2 text-xs font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-violet-600 dark:to-cyan-600 shadow-sm transition-all">
+                            <i class="fa-solid fa-lock mr-2 text-[10px]"></i>PORTAL SIGN IN
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dismissible Flash Alerts System -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2.5">
+                    {% for category, message in messages %}
+                        {% set alert_cls = 'bg-blue-50 dark:bg-slate-900/90 border-blue-200 dark:border-cyan-500/50 text-blue-900 dark:text-cyan-200' %}
+                        {% set icon_cls = 'fa-circle-info text-blue-600 dark:text-cyan-400' %}
+                        {% if category == 'success' %}
+                            {% set alert_cls = 'bg-emerald-50 dark:bg-slate-900/90 border-emerald-200 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-200' %}
+                            {% set icon_cls = 'fa-circle-check text-emerald-600 dark:text-emerald-400' %}
+                        {% elif category == 'danger' or category == 'error' %}
+                            {% set alert_cls = 'bg-rose-50 dark:bg-slate-900/90 border-rose-200 dark:border-rose-500/50 text-rose-900 dark:text-rose-200' %}
+                            {% set icon_cls = 'fa-triangle-exclamation text-rose-600 dark:text-rose-400' %}
+                        {% elif category == 'warning' %}
+                            {% set alert_cls = 'bg-amber-50 dark:bg-slate-900/90 border-amber-200 dark:border-amber-500/50 text-amber-900 dark:text-amber-200' %}
+                            {% set icon_cls = 'fa-circle-exclamation text-amber-600 dark:text-amber-400' %}
+                        {% endif %}
+                        <div class="flex items-center justify-between p-3.5 rounded-xl border shadow-xs transition-all duration-200 {{ alert_cls }}" role="alert">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid {{ icon_cls }} text-lg shrink-0"></i>
+                                <span class="text-xs font-semibold leading-relaxed tracking-wide">{{ message }}</span>
+                            </div>
+                            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white ml-4 p-1 rounded-lg transition-colors">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Institutional Footer with Quality Telemetry Specs -->
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0B0F19]/90 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <div class="flex items-center space-x-2.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 mr-1.5 animate-pulse"></span>
+                        ISO 9001 / Q09 COMPLIANT
+                    </span>
+                    <span class="font-medium">QuizGuard™ Enterprise — Automated Academic Assessment & Defect Prevention System</span>
+                </div>
+                <div class="flex items-center space-x-4 font-mono text-[11px] text-slate-400">
+                    <span>BUILD: <code class="text-indigo-600 dark:text-violet-400">v3.2-PROD</code></span>
+                    <span>LOGGING: <code class="text-slate-600 dark:text-cyan-400 font-bold">Dual-Tier (SQLite + File)</code></span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Theme Switcher JavaScript -->
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('quizguard_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('quizguard_theme', 'dark');
+            }
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

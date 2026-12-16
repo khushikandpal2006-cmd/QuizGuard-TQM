@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Assessment Console - QuizGuard™ Enterprise{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header Section -->
+    <div class="theme-card rounded-2xl p-6 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-cyan-950/80 text-blue-700 dark:text-cyan-300 border border-blue-200 dark:border-cyan-700/60">
+                        <i class="fa-solid fa-chalkboard-user mr-1.5 text-blue-600 dark:text-cyan-400"></i>FACULTY CURRICULUM CONSOLE
+                    </span>
+                    <span class="text-xs text-slate-400">/</span>
+                    <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                        DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING
+                    </span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5">
+                    Curriculum Assessments & Question Bank
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
+                    Design timed examinations, allocate specific student cohorts, manage validated question items, and audit candidate attempts.
+                </p>
+            </div>
+
+            <div>
+                <button type="button" onclick="openCreateModal()"
+                    class="inline-flex items-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-cyan-600 dark:via-indigo-600 dark:to-violet-600 text-white text-xs font-mono font-bold shadow-xs transition-all duration-200">
+                    <i class="fa-solid fa-plus mr-2 text-xs"></i>
+                    NEW ASSESSMENT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Assessments Catalog Grid -->
+    <div>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-indigo-600 dark:text-violet-400"></i>
+                ACTIVE CURRICULUM ASSESSMENTS ({{ quizzes|length }})
+            </h2>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Proctored examination catalog</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {% for quiz in quizzes %}
+            <div class="theme-card rounded-2xl flex flex-col justify-between overflow-hidden relative group">
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <!-- Course Code & Target Cohort -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 dark:bg-slate-900 text-indigo-700 dark:text-cyan-400 border border-indigo-200 dark:border-slate-800">
+                                {{ quiz.course_code }}
+                            </span>
+                            {% if quiz.target_student == 'ALL' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">
+                                    ALL COHORTS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-50 dark:bg-violet-950/80 text-purple-700 dark:text-violet-300 border border-purple-200 dark:border-violet-700/60">
+                                    @{{ quiz.target_student }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <span class="text-xs font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                            <i class="fa-regular fa-clock mr-1 text-indigo-600 dark:text-cyan-400"></i>{{ quiz.duration_minutes }}m
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white tracking-tight leading-snug line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-cyan-300 transition-colors">
+                            {{ quiz.title }}
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed font-sans">
+                            {{ quiz.description or 'No syllabus directives provided.' }}
+                        </p>
+                    </div>
+
+                    <!-- Assessment Stats Grid -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center font-mono">
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-black text-slate-900 dark:text-white">{{ quiz.question_count }}</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">Questions</div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-black text-slate-900 dark:text-white">{{ quiz.attempt_count }}</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">Attempts</div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-sm font-black text-emerald-600 dark:text-emerald-400">{{ quiz.pass_percentage }}%</div>
+                            <div class="text-[9px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mt-0.5">Pass Mark</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Actions Ribbon -->
+                <div class="bg-slate-50 dark:bg-slate-950/80 px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <a href="{{ url_for('manage_questions', quiz_id=quiz.id) }}"
+                        class="inline-flex items-center px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 text-indigo-700 dark:text-cyan-400 text-xs font-mono font-bold transition-colors">
+                        <i class="fa-solid fa-list-check mr-1.5 text-xs"></i>QUESTION BANK
+                    </a>
+
+                    <div class="flex items-center gap-1">
+                        <a href="{{ url_for('quiz_analytics', quiz_id=quiz.id) }}" title="Performance Analytics"
+                            class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
+                            <i class="fa-solid fa-chart-pie text-sm"></i>
+                        </a>
+
+                        <form action="{{ url_for('delete_quiz', quiz_id=quiz.id) }}" method="POST"
+                            onsubmit="return confirm('Confirm deletion of this assessment and all questions/attempts?');" class="inline">
+                            <button type="submit" title="Delete Assessment"
+                                class="p-2 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                                <i class="fa-regular fa-trash-can text-sm"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-span-full py-16 text-center theme-card rounded-2xl">
+                <i class="fa-solid fa-inbox text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+                <h3 class="text-sm font-mono font-bold text-slate-900 dark:text-white">NO ASSESSMENTS ENROLLED</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto font-sans">
+                    Click "New Assessment" to initialize your first timed examination with selective cohort allocation.
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Candidate Submissions Table with Reset Option -->
+    <div class="theme-card rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-user-clock text-indigo-600 dark:text-cyan-400"></i>
+                    RECENT CANDIDATE EXAM ATTEMPTS & RETAKE CONTROLS
+                </h2>
+                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                    Real-time grading updates with faculty attempt-reset authorization.
+                </p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-left text-xs font-mono">
+                <thead class="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px]">
+                    <tr>
+                        <th class="py-3 px-4">Candidate Roll No</th>
+                        <th class="py-3 px-4">Assessment Title</th>
+                        <th class="py-3 px-4">Score</th>
+                        <th class="py-3 px-4">Percentage</th>
+                        <th class="py-3 px-4">Outcome</th>
+                        <th class="py-3 px-4">Duration</th>
+                        <th class="py-3 px-4">Focus Flags</th>
+                        <th class="py-3 px-4">Timestamp</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    {% for att in recent_attempts %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4">
+                            <span class="font-bold text-slate-900 dark:text-white font-sans">{{ att.full_name }}</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 block">{{ att.username }} • {{ att.cohort }}</span>
+                        </td>
+                        <td class="py-3 px-4 font-sans font-medium text-slate-800 dark:text-slate-200">
+                            {{ att.quiz_title }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                            {{ att.score }} / {{ att.total_questions }}
+                        </td>
+                        <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">
+                            {{ att.percentage }}%
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if att.status == 'PASS' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-600/60">
+                                    PASS
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-600/60">
+                                    FAIL
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 dark:text-slate-400">
+                            {{ att.time_taken_seconds }}s
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if att.tab_switch_count > 0 %}
+                                <span class="text-amber-600 dark:text-amber-400 font-bold text-[11px]">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>{{ att.tab_switch_count }}
+                                </span>
+                            {% else %}
+                                <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">0 Clean</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]">
+                            {{ att.submitted_at }}
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <a href="{{ url_for('review_attempt', attempt_id=att.id) }}"
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold text-indigo-700 dark:text-cyan-300 bg-indigo-50 dark:bg-cyan-950/60 hover:bg-indigo-100 border border-indigo-200 dark:border-cyan-700/60">
+                                View
+                            </a>
+                            <!-- Reset Candidate Attempt Button -->
+                            <form action="{{ url_for('reset_attempt', attempt_id=att.id) }}" method="POST" class="inline"
+                                  onsubmit="return confirm('Reset this candidate attempt to authorize a re-attempt?');">
+                                <button type="submit" title="Reset Attempt (Allow Retake)"
+                                    class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 border border-amber-200 dark:border-amber-700/60">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="py-8 text-center text-slate-400 dark:text-slate-500 font-mono text-xs">
+                            NO CANDIDATE ATTEMPTS RECORDED YET.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Assessment Creator -->
+<div id="createModal" class="hidden fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="theme-card bg-white dark:bg-[#0F1420] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-cyan-500/40 relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-cyan-950/80 border border-indigo-200 dark:border-cyan-600/60 text-indigo-600 dark:text-cyan-400 flex items-center justify-center">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <h3 class="font-mono font-bold text-slate-900 dark:text-white text-sm">ASSESSMENT CREATION CONSOLE</h3>
+            </div>
+            <button type="button" onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('create_quiz') }}" method="POST" class="mt-4 space-y-4 font-mono text-xs">
+            <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-1">
+                    <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Course Code <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="course_code" required value="CSE-TQM-401" placeholder="e.g. CSE-TQM-401"
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="col-span-2">
+                    <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Assessment Title <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="title" required placeholder="e.g. Statistical Quality Control"
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                    Syllabus Context / Objectives
+                </label>
+                <textarea name="description" rows="2" placeholder="Course syllabus directives and learning outcomes..."
+                    class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 font-sans"></textarea>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Duration (Min) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="duration_minutes" value="10" min="1" max="180" required
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                    <span class="text-[9px] text-slate-400 mt-0.5 block">1 - 180 min</span>
+                </div>
+
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Pass Mark (%) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="pass_percentage" value="50" min="1" max="100" step="1" required
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                    <span class="text-[9px] text-slate-400 mt-0.5 block">1 - 100%</span>
+                </div>
+
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Max Attempts <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="max_attempts" value="1" min="1" max="10" required
+                        class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                    <span class="text-[9px] text-slate-400 mt-0.5 block">Default 1 attempt</span>
+                </div>
+            </div>
+
+            <!-- Selective Target Cohort Allocation -->
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                    Selective Target Allocation <span class="text-rose-500">*</span>
+                </label>
+                <select name="target_student" class="w-full text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                    <option value="ALL">🌐 Universal Cohort: ALL Enrolled Candidates</option>
+                    <optgroup label="Specific Candidate Allocation:">
+                        {% for stu in students %}
+                            <option value="{{ stu.username }}">👤 {{ stu.full_name }} (Roll: {{ stu.username }}) - {{ stu.cohort }}</option>
+                        {% endfor %}
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
+                    CANCEL
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-cyan-600 dark:to-violet-600 text-white font-bold shadow-xs">
+                    CREATE & ADD QUESTIONS
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCreateModal() {
+    document.getElementById('createModal').classList.remove('hidden');
+}
+function closeCreateModal() {
+    document.getElementById('createModal').classList.add('hidden');
+}
+</script>
+{% endblock %}
