@@ -103,6 +103,16 @@
         }
     </style>
     {% block extra_head %}{% endblock %}
+
+<style>
+    :focus-visible {
+        outline: 2px solid #4f46e5;
+        outline-offset: 2px;
+    }
+    @media print {
+        body { background: #ffffff !important; color: #0f172a !important; }
+    }
+</style>
 </head>
 <body class="min-h-full flex flex-col ambient-mesh text-slate-800 dark:text-zinc-100 antialiased selection:bg-indigo-600 selection:text-white">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-bold">Skip to main content</a>
