@@ -148,4 +148,13 @@
         </div>
     </div>
 </div>
+
+<div class="max-w-7xl mx-auto mt-6 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+    <span>QuizGuard TQM Analytics Report • Goal Q09</span>
+    <span>Generated: <span id="analyticsPrintStamp"></span></span>
+</div>
+<script>
+const aps = document.getElementById('analyticsPrintStamp');
+if (aps) aps.textContent = new Date().toLocaleString();
+</script>
 {% endblock %}
