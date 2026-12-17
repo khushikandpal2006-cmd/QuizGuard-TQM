@@ -101,7 +101,7 @@
                     </div>
 
                     <div class="pt-2">
-                        <button type="submit"
+                        <button id="loginSubmitBtn" type="submit"
                             class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-gradient-to-r dark:from-violet-600 dark:via-indigo-600 dark:to-cyan-600 text-white text-xs font-bold font-mono tracking-wider shadow-sm dark:shadow-neon-violet transition-all duration-200 flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-fingerprint text-sm"></i>
                             <span>AUTHENTICATE CLEARANCE</span>
@@ -178,6 +178,12 @@ document.addEventListener('DOMContentLoaded', function() {
     if (form && user) {
         form.addEventListener('submit', function() {
             user.value = user.value.trim();
+            const btn = document.getElementById('loginSubmitBtn');
+            if (btn && !btn.disabled) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm"></i><span>VERIFYING CLEARANCE...</span>';
+            }
         });
     }
 });
