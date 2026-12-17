@@ -353,4 +353,13 @@ function closeCreateModal() {
     document.getElementById('createModal').classList.add('hidden');
 }
 </script>
+
+<div class="max-w-7xl mx-auto mt-6 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+    <span>QuizGuard Instructor Portal • TQM Goal Q09</span>
+    <span>Last Refreshed: <span id="teacherRefreshStamp"></span></span>
+</div>
+<script>
+const trs = document.getElementById('teacherRefreshStamp');
+if (trs) trs.textContent = new Date().toLocaleTimeString();
+</script>
 {% endblock %}
