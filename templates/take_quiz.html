@@ -373,4 +373,16 @@ function submitFormDirectly() {
 history.pushState(null, null, location.href);
 window.onpopstate = function () { history.go(1); };
 </script>
+
+<script>
+window.addEventListener('beforeunload', function (e) {
+    if (!window._quizSubmitting) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+document.addEventListener('submit', function () {
+    window._quizSubmitting = true;
+});
+</script>
 {% endblock %}
