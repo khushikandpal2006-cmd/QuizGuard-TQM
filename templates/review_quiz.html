@@ -3,6 +3,12 @@
 {% block title %}Official Assessment Scorecard - {{ attempt.quiz_title }}{% endblock %}
 
 {% block content %}
+<div class="max-w-5xl mx-auto flex justify-end mb-2 print:hidden">
+    <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold shadow-xs transition-all">
+        <i class="fa-solid fa-print"></i><span>PRINT REVIEW SHEET</span>
+    </button>
+</div>
+
 <div class="max-w-4xl mx-auto space-y-6">
 
     <!-- Top Analytical Scorecard Hero -->
