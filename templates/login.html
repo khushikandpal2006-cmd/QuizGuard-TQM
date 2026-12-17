@@ -97,6 +97,7 @@
                                 placeholder="••••••••"
                                 class="block w-full pl-10 pr-3 py-2.5 bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-xs font-mono transition-all"><button type="button" onclick="var f=document.getElementById('password'),i=document.getElementById('pwdEye');f.type=f.type==='password'?'text':'password';i.className=f.type==='password'?'fa-solid fa-eye text-xs':'fa-solid fa-eye-slash text-xs';" title="Show or Hide Passcode" aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-400"><i id="pwdEye" class="fa-solid fa-eye text-xs"></i></button>
                         </div>
+                        <p id="capsWarning" class="hidden mt-1.5 text-[11px] font-mono text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i><span>Caps Lock is ON</span></p>
                     </div>
 
                     <div class="pt-2">
@@ -162,6 +163,24 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const pw = document.getElementById('password');
+    const warn = document.getElementById('capsWarning');
+    const form = document.querySelector('form');
+    const user = document.getElementById('username');
+    if (pw && warn) {
+        ['keyup', 'keydown'].forEach(evt => {
+            pw.addEventListener(evt, function(e) {
+                warn.classList.toggle('hidden', !e.getModifierState('CapsLock'));
+            });
+        });
+    }
+    if (form && user) {
+        form.addEventListener('submit', function() {
+            user.value = user.value.trim();
+        });
+    }
+});
 function applyDirectoryCreds(u, p) {
     document.getElementById('username').value = u;
     document.getElementById('password').value = p;
