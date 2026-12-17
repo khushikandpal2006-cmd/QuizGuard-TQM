@@ -3,6 +3,16 @@
 {% block title %}Candidate Examination Terminal - QuizGuard™ Enterprise{% endblock %}
 
 {% block content %}
+<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 mb-3 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 text-xs font-mono print:hidden">
+    <span class="text-slate-600 dark:text-slate-300 flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-indigo-600 dark:text-cyan-400"></i>
+        <span>QuizGuard Readiness: Autosave & Proctoring Active</span>
+    </span>
+    <button type="button" onclick="window.location.reload()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all">
+        <i class="fa-solid fa-arrows-rotate"></i><span>REFRESH</span>
+    </button>
+</div>
+
 <div class="space-y-8">
 
     <!-- Candidate Overview Banner -->
