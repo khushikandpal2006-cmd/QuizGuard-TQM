@@ -33,16 +33,23 @@
         {% if bug_id %}
         <div class="p-3.5 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-mono">
             <span class="text-slate-500 dark:text-slate-400 block text-[10px] font-bold uppercase">TQM Defect Reference Code</span>
-            <span class="text-indigo-600 dark:text-cyan-400 font-bold text-sm">{{ bug_id }}</span>
+            <div class="flex items-center justify-center gap-2 mt-1">
+                <span id="bugCode" class="text-indigo-600 dark:text-cyan-400 font-bold text-sm">{{ bug_id }}</span>
+                <button type="button" onclick="navigator.clipboard.writeText('{{ bug_id }}');this.innerText='COPIED!';setTimeout(()=>this.innerText='COPY',1500)" class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-cyan-300 text-[10px] font-bold hover:opacity-80 transition-opacity">COPY</button>
+            </div>
             <span class="block text-[10px] text-slate-400 mt-0.5">Committed to SQLite system_bugs & error.log</span>
         </div>
         {% endif %}
 
-        <div class="pt-2">
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
             <a href="{{ url_for('index') }}"
                 class="inline-flex items-center px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold shadow-xs transition-all">
                 <i class="fa-solid fa-arrow-left mr-2"></i>RETURN TO SAFE TERMINAL
             </a>
+            <button type="button" onclick="window.history.back()"
+                class="inline-flex items-center px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-mono font-bold transition-all">
+                <i class="fa-solid fa-rotate-left mr-2"></i>GO BACK
+            </button>
         </div>
     </div>
 </div>
